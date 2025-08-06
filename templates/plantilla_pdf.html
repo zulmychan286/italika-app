@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      margin: 40px;
+    }
+    .logo {
+      width: 150px;
+      margin-bottom: 20px;
+    }
+    h1, h2 {
+      color: #333;
+    }
+    img.evidencia {
+      width: 100%;
+      max-height: 300px;
+      object-fit: contain;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <img src="{{ logo_path }}" class="logo" alt="Logo">
+  <h1>Reporte de Servicio</h1>
+  <p><strong>Nombre:</strong> {{ nombre }}</p>
+  <p><strong>Teléfono:</strong> {{ telefono }}</p>
+  <p><strong>Modelo:</strong> {{ modelo }}</p>
+  <p><strong>Número de serie:</strong> {{ numero_serie }}</p>
+  <p><strong>Fecha:</strong> {{ fecha }}</p>
+  <p><strong>Hora:</strong> {{ hora }}</p>
+  <p><strong>Observaciones:</strong> {{ observaciones }}</p>
+
+  <h2>Evidencia de Entrada</h2>
+  {% for foto in fotos_entrada %}
+    <img src="{{ foto }}" class="evidencia">
+  {% endfor %}
+
+  <h2>Evidencia de Salida</h2>
+  {% for foto in fotos_salida %}
+    <img src="{{ foto }}" class="evidencia">
+  {% endfor %}
+</body>
+</html>
+
+
+
+
+
+
+

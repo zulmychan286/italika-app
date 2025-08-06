@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Historial de Reportes</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: linear-gradient(160deg, #fbfafa, #1a1a1a);
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 900px;
+    }
+
+    .card {
+      background-color: #fff;
+      color: #111;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 0 25px rgba(0, 102, 255, 0.3);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+    }
+
+    table th,
+    table td {
+      padding: 12px;
+      border-bottom: 1px solid #ddd;
+      color: #222;
+    }
+
+    table th {
+      background-color: #f0f0f0;
+      font-weight: bold;
+    }
+
+    table a {
+      margin-right: 10px;
+      text-decoration: none;
+      color: #003e91;
+      font-weight: bold;
+    }
+
+    .red-btn,
+    .blue-btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s ease-in-out;
+    }
+
+    .red-btn {
+      background-color: #c40000;
+    }
+
+    .red-btn:hover {
+      background-color: #a00000;
+      box-shadow: 0 4px 12px rgba(255, 0, 0, 0.3);
+    }
+
+    .blue-btn {
+      background-color: #003e91;
+    }
+
+    .blue-btn:hover {
+      background-color: #002b66;
+      box-shadow: 0 4px 12px rgba(0, 102, 255, 0.3);
+    }
+
+    .bottom-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .alert-error {
+      background-color: #3a3a3a;
+      padding: 15px;
+      border-radius: 8px;
+      color: #f99;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    #searchInput {
+      width: 100%;
+      padding: 10px 14px;
+      margin-bottom: 20px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+      background-color: rgba(255, 255, 255, 0.8); /* semitransparente blanco */
+      color: #222;
+    }
+
+    #searchInput::placeholder {
+      color: #888;
+    }
+
+    @media (max-width: 600px) {
+      .card {
+        padding: 20px;
+      }
+
+      table th, table td {
+        font-size: 14px;
+        padding: 10px;
+      }
+    }
+  </style>
+
+  <script>
+    function eliminarArchivo(nombre, fila) {
+      if (confirm(`¿Seguro que deseas eliminar el archivo "${nombre}"?`)) {
+        fetch(`/eliminar/${nombre}`, { method: 'POST' })
+          .then(() => fila.remove())
+          .catch(() => alert("Error al eliminar el archivo"));
+      }
+    }
+
+    function cerrarSesion() {
+      if (confirm("¿Deseas cerrar sesión?")) {
+        window.location.href = "/logout";
+      }
+    }
+
+    function filtrarTabla() {
+      const input = document.getElementById('searchInput');
+      const filtro = input.value.toLowerCase();
+      const tabla = document.getElementById('tablaReportes');
+      const filas = tabla.getElementsByTagName('tr');
+
+      for (let i = 1; i < filas.length; i++) {
+        const celda = filas[i].getElementsByTagName('td')[0];
+        if (celda) {
+          const texto = celda.textContent || celda.innerText;
+          filas[i].style.display = texto.toLowerCase().includes(filtro) ? "" : "none";
+        }
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>Historial de Reportes Generados</h1>
+
+      {% if archivos %}
+        <input type="text" id="searchInput" onkeyup="filtrarTabla()" placeholder="🔍 Buscar por nombre del archivo...">
+
+        <table id="tablaReportes">
+          <thead>
+            <tr>
+              <th>Nombre del Archivo</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for archivo in archivos %}
+              <tr id="fila-{{ loop.index }}">
+                <td>{{ archivo }}</td>
+                <td>
+                  <a href="{{ url_for('ver_archivo', nombre=archivo) }}" target="_blank">Ver</a>
+                  <a href="{{ url_for('descargar_archivo', nombre=archivo) }}">Descargar</a>
+                  <button class="red-btn" onclick="eliminarArchivo('{{ archivo }}', document.getElementById('fila-{{ loop.index }}'))">Eliminar</button>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="alert-error">No se encontraron reportes generados.</p>
+      {% endif %}
+
+      <div class="bottom-buttons">
+        <button class="blue-btn" onclick="location.href='/panel'">Volver al Panel</button>
+        <button class="red-btn" onclick="cerrarSesion()">Cerrar Sesión</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
+
+
+
+
+
+
+
